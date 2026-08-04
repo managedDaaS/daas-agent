@@ -10,15 +10,32 @@ repository.
 
 ## Install
 
-Run in PowerShell on the target machine. The installer self-elevates (UAC prompt).
+`<org-api-key>` below is the organization API key from the DaaS dashboard
+(**Organizations** → key icon). It is the only required input — the backend derives the
+organization from the key, and the server URL is built into the agent.
+
+### Recommended: download, then run
+
+Download `install.ps1` and `agent.exe` from the
+[latest release](https://github.com/managedDaaS/daas-agent/releases/latest) into the same
+folder, then run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -ApiKey <org-api-key>
+```
+
+The installer self-elevates (UAC prompt) and installs the service.
+
+### One-liner (convenient, but often blocked)
 
 ```powershell
 powershell -c "$env:DAAS_API_KEY='<org-api-key>'; irm https://github.com/managedDaaS/daas-agent/releases/latest/download/install.ps1 | iex"
 ```
 
-`<org-api-key>` is the organization API key from the DaaS dashboard
-(**Organizations** → key icon). It is the only required input — the backend derives the
-organization from the key, and the server URL is built into the agent.
+This pipes a downloaded script straight into `iex`, which many antivirus products treat as
+a script-dropper signature and block before it runs. If it fails with *"the file contains a
+virus or potentially unwanted software"*, that is what happened — use the download-then-run
+method above instead.
 
 ## Update
 
@@ -52,6 +69,7 @@ documents, browser cookies, or browsing history.
 
 - 64-bit Windows only.
 - The binary is not code-signed yet, so SmartScreen may warn on first run and some
-  endpoint-protection products may need an exclusion for `C:\Program Files\DaaS Agent\`.
+  endpoint-protection products may quarantine it. If the install fails or the service will
+  not start, add an exclusion for `C:\Program Files\DaaS Agent\` and retry.
 - Files: config at `C:\Program Files\DaaS Agent\agent_config.json`, logs and queue at
   `C:\ProgramData\DaaSDeviceAgent\`.
